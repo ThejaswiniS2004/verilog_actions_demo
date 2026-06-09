@@ -1,16 +1,25 @@
-name: Verilog Simulation
+name: Verilog CI-CD
 'on':
   push: null
   pull_request: null
 jobs:
-  simulate:
+  verilog-flow:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
-      - name: Compile Verilog Files
+      - name: Compile Design
         run: iverilog -o sim and_gate.v and_gate_tb.v
       - name: Run Simulation
         run: vvp sim
+      - name: Install Yosys
+        run: sudo apt-get install -y yosys
+      - name: Run Synthesis
+        run: yosys -p "read_verilog and_gate.v; synth; write_json and_gate.json"
+      - name: Upload Synthesis Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthesized-design
+          path: and_gate.json
