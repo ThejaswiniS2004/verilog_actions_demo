@@ -1,0 +1,16 @@
+name: Verilog Simulation
+'on':
+  push: null
+  pull_request: null
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Compile Verilog Files
+        run: iverilog -o sim and_gate.v and_gate_tb.v
+      - name: Run Simulation
+        run: vvp sim
